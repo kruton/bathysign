@@ -1167,7 +1167,7 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 [[package]]
 name = "hermit"
 version = "0.13.2"
-source = "git+https://github.com/hermit-os/hermit-rs?rev=1301e2f3e640adab61446aef2c7ced25432b9a48#1301e2f3e640adab61446aef2c7ced25432b9a48"
+source = "git+https://github.com/hermit-os/hermit-rs?rev=571c2d295c457d159c9914c4bb783d501ba07224#571c2d295c457d159c9914c4bb783d501ba07224"
 dependencies = [
  "cc",
  "home",
