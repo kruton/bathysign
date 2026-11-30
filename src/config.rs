@@ -3,11 +3,12 @@ use crate::{
     lineage::{DEFAULT_LIMIT, Lineage, validate_hybrid},
     transparency::ArchiveResource,
 };
-use anyhow::{Result, ensure};
+use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 use std::{
     borrow::Cow,
     collections::{BTreeMap, BTreeSet},
+    env::VarError,
     path::{Path, PathBuf},
 };
 #[derive(Clone, Serialize, Deserialize)]
@@ -33,6 +34,23 @@ pub struct Config {
     pub max_artifact_bytes: usize,
     #[serde(default = "lineage_limit")]
     pub max_lineage_bytes: usize,
+}
+
+const MAX_ARTIFACT_BYTES: usize = 192 * 1024 * 1024;
+
+fn artifact_limit(configured: usize, env_override: Result<String, VarError>) -> Result<usize> {
+    let limit = match env_override {
+        Ok(value) => value
+            .parse::<usize>()
+            .context("BATHYSIGN_MAX_ARTIFACT_BYTES must be an integer byte count")?,
+        Err(VarError::NotPresent) => configured,
+        Err(error) => return Err(error).context("reading BATHYSIGN_MAX_ARTIFACT_BYTES"),
+    };
+    ensure!(
+        (1..=MAX_ARTIFACT_BYTES).contains(&limit),
+        "artifact size limit must be between 1 byte and 192 MiB"
+    );
+    Ok(limit)
 }
 
 fn default_limit() -> usize {
@@ -359,7 +377,11 @@ fn read_lineage(path: &Path, hash: &str, limit: usize) -> Result<Lineage> {
 
 impl Loaded {
     pub fn read(path: &Path) -> Result<Self> {
-        let config: Config = serde_json::from_slice(&std::fs::read(path)?)?;
+        let mut config: Config = serde_json::from_slice(&std::fs::read(path)?)?;
+        config.max_artifact_bytes = artifact_limit(
+            config.max_artifact_bytes,
+            std::env::var("BATHYSIGN_MAX_ARTIFACT_BYTES"),
+        )?;
         ensure!(
             matches!(config.version, 3 | 4),
             "configuration version 3 or 4 with trusted workflow identities required"
@@ -387,10 +409,6 @@ impl Loaded {
         ensure!(
             config.audit_url.starts_with("https://") && !config.audit_url.ends_with('/'),
             "audit URL must be HTTPS without trailing slash"
-        );
-        ensure!(
-            config.max_artifact_bytes > 0 && config.max_artifact_bytes <= 128 * 1024 * 1024,
-            "artifact size limit must be at most 128 MiB for the v1 memory budget"
         );
         ensure!(
             config.max_lineage_bytes >= 1024 && config.max_lineage_bytes <= 16 * 1024 * 1024,
@@ -754,6 +772,24 @@ fn validate_rsa_roles(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn artifact_limit_prefers_the_environment_and_enforces_the_same_bounds() {
+        let configured = 128 * 1024 * 1024;
+        assert_eq!(
+            artifact_limit(configured, Err(VarError::NotPresent)).unwrap(),
+            configured
+        );
+        assert_eq!(
+            artifact_limit(configured, Ok("201326592".into())).unwrap(),
+            MAX_ARTIFACT_BYTES
+        );
+        for invalid in ["", "192MiB", "-1", "0", "201326593"] {
+            assert!(artifact_limit(configured, Ok(invalid.into())).is_err());
+        }
+        assert!(artifact_limit(configured, Err(VarError::NotUnicode("invalid".into()))).is_err());
+        assert!(artifact_limit(MAX_ARTIFACT_BYTES + 1, Err(VarError::NotPresent)).is_err());
+    }
     #[test]
     fn repository_requires_the_bathysign_receipt_namespace() {
         let config: Config =

@@ -247,7 +247,7 @@ fn configuration_versions_limits_and_repository_policies_fail_closed() {
         ("/max_artifact_bytes", json!(0), "artifact size limit"),
         (
             "/max_artifact_bytes",
-            json!(134217729),
+            json!(201326593),
             "artifact size limit",
         ),
         ("/max_lineage_bytes", json!(16), "lineage size limit"),

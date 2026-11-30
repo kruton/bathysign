@@ -105,11 +105,18 @@ ID, `1436515323`. Example expiry `0` deliberately fails startup. Set
 `receipt_namespace: "bathysign"` in every repository policy.
 
 The default artifact limit is 64 MiB and applies to downloads, original files,
-and aggregate ZIP expansion, including the nested APK/AAB. The configured limit
-is capped at 128 MiB. Large AABs can expand to roughly 100 MiB. Use 2 GiB fixed
-guest memory and one signing worker. Inputs are released after verification,
-each expanded input map is released before its output is reopened for
-verification, and uploads consume their buffers. ZIP generation is bounded
+and aggregate ZIP expansion, including the nested APK/AAB. Set
+`max_artifact_bytes` in the config or override it with
+`BATHYSIGN_MAX_ARTIFACT_BYTES` in the signer environment. Both take a byte count
+up to 192 MiB (`201326592`). For a Hermit guest, add
+`env=BATHYSIGN_MAX_ARTIFACT_BYTES=201326592` to the existing QEMU `-append`
+arguments. Use the same value when running
+`bathysign-admin export-release-policy`. Changing the effective limit changes
+the policy hash and requires incrementing the repository policy revision.
+
+Use 2 GiB fixed guest memory and one signing worker. Inputs are released after
+verification, each expanded input map is released before its output is reopened
+for verification, and uploads consume their buffers. ZIP generation is bounded
 while writing, allowing up to 16 MiB above the input limit for signing metadata
 and alignment. Measure peak usage before changing this resource profile;
 compressed file size alone does not describe memory use.
