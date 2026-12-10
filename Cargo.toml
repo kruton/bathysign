@@ -55,12 +55,12 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = { version = "0.11", features = ["oid"] }
 snap = "1.1"
-sigstore-crypto = { git = "https://github.com/sigstore/sigstore-rust", rev = "c5f56cd8de02713baea6d4ece850e89a7ef48624", default-features = false }
+sigstore-crypto = { git = "https://github.com/sigstore/sigstore-rust", rev = "328f43f578d1ba1ed9c4c4757b186cece5b067e2", default-features = false }
 jiff = "1"
-sigstore-tuf = { git = "https://github.com/sigstore/sigstore-rust", rev = "c5f56cd8de02713baea6d4ece850e89a7ef48624", default-features = false }
-sigstore-types = { git = "https://github.com/sigstore/sigstore-rust", rev = "c5f56cd8de02713baea6d4ece850e89a7ef48624", default-features = false }
-sigstore-trust-root = { git = "https://github.com/sigstore/sigstore-rust", rev = "c5f56cd8de02713baea6d4ece850e89a7ef48624", default-features = false }
-sigstore-verify = { git = "https://github.com/sigstore/sigstore-rust", rev = "c5f56cd8de02713baea6d4ece850e89a7ef48624", default-features = false }
+sigstore-tuf = { git = "https://github.com/sigstore/sigstore-rust", rev = "328f43f578d1ba1ed9c4c4757b186cece5b067e2", default-features = false }
+sigstore-types = { git = "https://github.com/sigstore/sigstore-rust", rev = "328f43f578d1ba1ed9c4c4757b186cece5b067e2", default-features = false }
+sigstore-trust-root = { git = "https://github.com/sigstore/sigstore-rust", rev = "328f43f578d1ba1ed9c4c4757b186cece5b067e2", default-features = false }
+sigstore-verify = { git = "https://github.com/sigstore/sigstore-rust", rev = "328f43f578d1ba1ed9c4c4757b186cece5b067e2", default-features = false }
 subtle = "2"
 tokio = { version = "=1.45.0", features = ["rt", "macros", "net", "time", "sync", "io-util", "fs"] }
 tokio-util = { version = "=0.7.15", default-features = false }
